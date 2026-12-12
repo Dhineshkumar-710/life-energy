@@ -1,0 +1,3 @@
+import { describe, expect, it } from "vitest"; import { hoursToPrice, priceToHours } from "./convert"; import { NonPositiveWageError } from "./types";
+const wage = { annualRealIncomePaise: 5200000 as never, annualConsumedMinutes: 124800 as never };
+describe("convert", () => { it("round-trips within one paise", () => { const x = priceToHours(240000 as never, wage, 8); expect(Math.abs(hoursToPrice(x.hours, wage) - 240000)).toBeLessThanOrEqual(1); }); it("handles zero price", () => { expect(priceToHours(0 as never, wage, 8).hours).toBe(0); }); it("blocks non-positive wages", () => { expect(() => priceToHours(1 as never, { ...wage, annualRealIncomePaise: 0 as never }, 8)).toThrow(NonPositiveWageError); }); });
