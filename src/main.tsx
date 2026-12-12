@@ -1,11 +1,6 @@
-import { useMemo, useState } from "react";
-import { priceToHours } from "./lib/convert";
-import { calculateRealWage } from "./lib/wage";
-import { parseMoney } from "./lib/money";
-import { Paise, WageProfile } from "./lib/types";
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import App from "./ui/App";
 import "./ui.css";
 
-const initial: WageProfile = { netIncome: 600000 as Paise, incomePeriod: "monthly", contractedMinutesPerWeek: 2400 as never, commuteMinutesPerDay: 60 as never, commuteDaysPerWeek: 5, jobCosts: 0 as Paise, jobCostsPeriod: "monthly", preparationMinutesPerWeek: 0 as never, recoveryMinutesPerWeek: 0 as never };
-function SetupForm({ profile, onChange }: { profile: WageProfile; onChange: (p: WageProfile) => void }) { const field = (label: string, value: number, update: (v: number) => void, step = "1") => <label>{label}<input type="number" min="0" step={step} value={value} onChange={e => update(Number(e.target.value))} /></label>; return <section className="card"><h2>Your profile</h2>{field("Monthly take-home pay (₹)", profile.netIncome / 100, v => onChange({ ...profile, netIncome: parseMoney(String(v)) }))}{field("Contracted hours per week", profile.contractedMinutesPerWeek / 60, v => onChange({ ...profile, contractedMinutesPerWeek: v * 60 as never }))}{field("Commute minutes per day", profile.commuteMinutesPerDay, v => onChange({ ...profile, commuteMinutesPerDay: v as never }))}<p className="hint">Commute is round-trip. Recovery is only additional work-attributable time.</p></section>; }
-function App() { const [profile, setProfile] = useState(initial); const [price, setPrice] = useState(""); const wage = useMemo(() => calculateRealWage(profile), [profile]); let result: ReturnType<typeof priceToHours> | undefined; let error = ""; if (price) { try { result = priceToHours(parseMoney(price), wage.wage, 8); } catch (e) { error = e instanceof Error ? e.message : "Unable to convert"; } } return <main><p className="eyebrow">LIFE ENERGY</p><h1>Spend your money with your time in mind.</h1><p className="lede">A private calculator for turning prices into hours of life.</p><SetupForm profile={profile} onChange={setProfile} /><section className="card"><h2>One-off purchase</h2><label>Price (₹)<input inputMode="decimal" value={price} onChange={e => setPrice(e.target.value)} placeholder="2400" /></label>{wage.wageState !== "positive" && <p className="error">{wage.wageState === "zero" ? "Your wage is zero, so price conversion is unavailable." : "Your wage is negative, so price conversion is unavailable."}</p>}{result && <p className="result">That costs <strong>{result.hours.toFixed(1)} hours</strong> of work ({result.daysAtWorkHours.toFixed(1)} workdays).</p>}{error && wage.wageState === "positive" && <p className="error">{error}</p>}</section><p className="hint">All calculations stay in your browser. No accounts, tracking, or external requests.</p></main>; }
-export default App;
+createRoot(document.getElementById("root")!).render(<StrictMode><App /></StrictMode>);
